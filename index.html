@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة تكنولوجيا المعلومات | توجيهي علمي فلسطين</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            primary: '#1e3a8a',
+            secondary: '#0ea5e9',
+            success: '#10b981',
+            bglight: '#f8fafc',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Cairo', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .fade-in { animation: fadeIn 0.35s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    .sql-code { direction: ltr; text-align: left; font-family: 'Courier New', Courier, monospace; }
+    .erd-shadow { filter: drop-shadow(0 2px 4px rgba(30,58,138,0.12)); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 left-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Custom Modal Container -->
+  <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div id="modal-box" class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 fade-in relative max-h-[90vh] overflow-y-auto">
+      <button onclick="closeModal()" class="absolute top-4 left-4 text-slate-400 hover:text-slate-700 p-1 rounded-full hover:bg-slate-100 transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <!-- Main Header / Landing Welcome (shown on landing screen) -->
+  <div id="app" class="flex-1 flex flex-col"></div>
+
+  <!-- Firebase & Application Script -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      sendEmailVerification,
+      sendPasswordResetEmail,
+      updatePassword,
+      signOut,
+      onAuthStateChanged,
+      signInAnonymously,
+      signInWithCustomToken
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      addDoc,
+      collection,
+      onSnapshot,
+      updateDoc,
+      deleteDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Global Environment Config for Firebase
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'tawjihi-it-palestine';
+    let firebaseConfig = {};
+    try {
+      firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
+        apiKey: "DEMO_API_KEY",
+        authDomain: "demo.firebaseapp.com",
+        projectId: "demo-project"
+      };
+    } catch (e) {
+      console.warn("Firebase config parse fallback", e);
+    }
+
+    let app, auth, db;
+    let firebaseReady = false;
+    try {
+      app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+      firebaseReady = true;
+    } catch (err) {
+      console.warn("Firebase init error, using graceful in-memory mode:", err);
+    }
+
+    // ==================== CURRICULUM DATA (Exact Palestinian Tawjihi Scientific IT) ====================
+    const CURRICULUM = [
+      {
+        id: 'unit1',
+        title: 'الوحدة الأولى: قواعد البيانات',
+        icon: '🗄️',
+        color: 'from-blue-900 to-blue-700',
+        lessons: [
+          {
+            id: 'u1_l1',
+            title: 'الدرس الأول: إدارة قواعد البيانات',
+            summary: 'مقدمة في نظم إدارة قواعد البيانات DBMS، خصائص MS Access، أنواع البيانات، التكامل المرجعي، وإثراء مكثف في تحليل الأنظمة ومخططات ERD.',
+            sections: [
+              {
+                heading: '1. نظم إدارة قواعد البيانات (DBMS) وخصائص MS Access',
+                content: `
+                  <p class="mb-3 leading-relaxed"><strong>أمثلة على برامج إدارة قواعد البيانات:</strong> MS Access، Oracle، MySQL، SQL Server. وتشترك جميع هذه البرامج في استخدام لغة <strong>SQL</strong>.</p>
+                  <div class="bg-blue-50 border-r-4 border-primary p-4 rounded-xl mb-4">
+                    <h4 class="font-bold text-primary mb-2">خصائص برنامج MS Access:</h4>
+                    <ul class="list-disc list-inside space-y-1 text-slate-700 text-sm md:text-base">
+                      <li>قاعدة بيانات علائقية: البيانات تُخزن في جداول تربطها علاقات منطقية.</li>
+                      <li>تُجمع جميع مكونات القاعدة في ملف واحد امتداده <code class="bg-white px-1.5 py-0.5 rounded border sql-code">.accdb</code> وأقصى حجم له <strong>2GB</strong>.</li>
+                      <li>إمكانية مشاركة القاعدة على الشبكة لتمكين عدة مستخدمين من الوصول في آنٍ واحد.</li>
+                      <li>استيراد وتصدير ملف القاعدة إلى برامج أخرى.</li>
+                    </ul>
+                  </div>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+                    <div class="bg-white border border-slate-200 rounded-xl p-3 text-center shadow-sm"><div class="text-2xl mb-1">📋</div><div class="font-bold text-primary">الجداول</div><div class="text-xs text-slate-500">تخزين البيانات (حقول وسجلات)</div></div>
+                    <div class="bg-white border border-slate-200 rounded-xl p-3 text-center shadow-sm"><div class="text-2xl mb-1">🔍</div><div class="font-bold text-primary">الاستعلامات</div><div class="text-xs text-slate-500">استرجاع وتعديل وحذف البيانات</div></div>
+                    <div class="bg-white border border-slate-200 rounded-xl p-3 text-center shadow-sm"><div class="text-2xl mb-1">📝</div><div class="font-bold text-primary">النماذج</div><div class="text-xs text-slate-500">واجهة إضافة وتعديل وحذف</div></div>
+                    <div class="bg-white border border-slate-200 rounded-xl p-3 text-center shadow-sm"><div class="text-2xl mb-1">🖨️</div><div class="font-bold text-primary">التقارير</div><div class="text-xs text-slate-500">عرض وفرز وتلخيص قبل الطباعة</div></div>
+                  </div>
+                `
+              },
+              {
+                heading: '2. أنواع البيانات في MS Access والمفاتيح',
+                content: `
+                  <div class="overflow-x-auto mb-4">
+                    <table class="w-full text-sm border-collapse bg-white rounded-xl overflow-hidden shadow-sm border border-slate-200">
+                      <thead class="bg-primary text-white">
+                        <tr><th class="p-3 text-right">النوع</th><th class="p-3 text-right">الوصف والسعة التخزينية</th></tr>
+                      </thead>
+                      <tbody class="divide-y divide-slate-100">
+                        <tr><td class="p-3 font-bold">نص (Text)</td><td class="p-3">للقيم النصية القصيرة، لا تتجاوز <strong>255 رمز</strong>.</td></tr>
+                        <tr><td class="p-3 font-bold">مذكرة (Memo)</td><td class="p-3">بيانات نصية طويلة، لا تتجاوز <strong>65536 رمز</strong>.</td></tr>
+                        <tr><td class="p-3 font-bold">رقم - صحيح (Integer)</td><td class="p-3">2 بايت | صحيح مطوّل: 4 بايت | كسري مفرد: 4 بايت | كسري مزدوج: 8 بايت.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="grid md:grid-cols-2 gap-3 text-sm">
+                    <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-xl"><strong class="text-emerald-800">المفتاح الأساسي (PK):</strong> حقل أو أكثر يعرّف الجدول ويميز بين سجلاته ويكون فريداً (لا يتكرر) ولا يكون فارغاً.</div>
+                    <div class="bg-sky-50 border border-sky-200 p-3 rounded-xl"><strong class="text-sky-800">المفتاح الأجنبي (FK):</strong> حقل في جدول ويمثل مفتاحاً أساسياً في جدول آخر يعتمد عليه في الربط.</div>
+                    <div class="bg-amber-50 border border-amber-200 p-3 rounded-xl"><strong class="text-amber-800">المفتاح المركب:</strong> مفتاحان أساسيان أو أكثر من جدولين آخرين يعملان معاً كمفتاح للجدول (غالباً في جدول الوصلة).</div>
+                    <div class="bg-indigo-50 border border-indigo-200 p-3 rounded-xl"><strong class="text-indigo-800">التكامل المرجعي:</strong> خاصية عند بناء علاقة تضمن التوافق والتناسق في القيم المدخلة إلى جدولين مرتبطين.</div>
+                  </div>
+                `
+              },
+              {
+                heading: '3. إثراء مكثف: تحليل الأنظمة ومخططات ERD',
+                content: `
+                  <p class="mb-4 text-slate-600">تأمل الأنظمة الأربعة التالية من الكتاب المدرسي وأوراق العمل الإثرائية، مع تحديد المفاتيح والعلاقات ومخططات الكيان والعلاقة (ERD):</p>
+
+                  <!-- System 1: Educational Center -->
+                  <div class="bg-white border border-slate-200 rounded-2xl p-4 mb-5 shadow-sm">
+                    <h4 class="font-bold text-primary text-lg mb-2">أ) نظام مركز تعليمي</h4>
+                    <ul class="text-sm space-y-1 mb-3 text-slate-700">
+                      <li>• جدول الطالب (Student): (<u>SID</u>، name، class)</li>
+                      <li>• جدول الدورة (Course): (<u>crscode</u>، crsname)</li>
+                      <li>• جدول الوصلة الطالب - الدورة (Training): (<u>SID*</u>، <u>crscode*</u>، date)</li>
+                    </ul>
+                    <div class="grid sm:grid-cols-2 gap-2 text-xs mb-3 bg-slate-50 p-3 rounded-xl">
+                      <div><strong>المفاتيح الأساسية:</strong> Student (SID)، Course (crscode)</div>
+                      <div><strong>المفاتيح الأجنبية:</strong> SID و crscode في جدول Training</div>
+                      <div><strong>نوع العلاقة:</strong> الطالب والدورة (متعدد لمتعدد)، الطالب والوصلة (واحد لمتعدد)</div>
+                      <div><strong>المفتاح المركب:</strong> (SID + crscode) معاً في جدول Training</div>
+                    </div>
+                    <!-- SVG ERD Diagram -->
+                    <div class="overflow-x-auto bg-slate-50 rounded-xl p-2 border border-slate-100 flex justify-center">
+                      <svg viewBox="0 0 620 140" class="w-full max-w-xl h-auto erd-shadow" xmlns="http://www.w3.org/2000/svg">
+                        <line x1="120" y1="70" x2="220" y2="70" stroke="#1e3a8a" stroke-width="2"/>
+                        <line x1="300" y1="70" x2="400" y2="70" stroke="#1e3a8a" stroke-width="2"/>
+                        <line x1="480" y1="70" x2="540" y2="70" stroke="#1e3a8a" stroke-width="2"/>
+                        <!-- Student -->
+                        <rect x="20" y="45" width="100" height="50" rx="6" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>
+                        <text x="70" y="75" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e3a8a">Student</text>
+                        <text x="135" y="60" font-size="12" fill="#0f172a">1</text>
+                        <!-- Diamond 1 -->
+                        <polygon points="260,40 300,70 260,100 220,70" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+                        <text x="260" y="74" text-anchor="middle" font-size="11" font-weight="bold" fill="#92400e">يلتحق</text>
+                        <text x="310" y="60" font-size="12" fill="#0f172a">∞</text>
+                        <!-- Training -->
+                        <rect x="360" y="45" width="120" height="50" rx="6" fill="#d1fae5" stroke="#047857" stroke-width="2"/>
+                        <text x="420" y="68" text-anchor="middle" font-size="12" font-weight="bold" fill="#065f46">Training</text>
+                        <text x="420" y="84" text-anchor="middle" font-size="9" fill="#065f46">جدول الوصلة (date)</text>
+                        <!-- Course -->
+                        <rect x="520" y="45" width="85" height="50" rx="6" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>
+                        <text x="562" y="75" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e3a8a">Course</text>
+                        <text x="492" y="60" font-size="12" fill="#0f172a">∞</text>
+                        <text x="508" y="60" font-size="12" fill="#0f172a">1</text>
+                      </svg>
+                    </div>
+                  </div>
+
+                  <!-- System 2: Hospital (p.12) -->
+                  <div class="bg-white border border-slate-200 rounded-2xl p-4 mb-5 shadow-sm">
+                    <h4 class="font-bold text-primary text-lg mb-2">ب) نظام مستشفى (س2 ص12 من الكتاب المدرسي)</h4>
+                    <ul class="text-sm space-y-1 mb-3 text-slate-700">
+                      <li>• المريض: (<u>رقم المريض</u>، الاسم، الجنس، تاريخ الدخول، رقم الغرفة*)</li>
+                      <li>• الغرفة: (<u>رقم الغرفة</u>، رقم التحويلة، عدد الأسرة)</li>
+                      <li>• الدواء: (<u>رقم الدواء</u>، اسم الدواء، تاريخ الإنتاج، التكلفة)</li>
+                      <li>• المريض – الدواء (وصلة): (<u>رقم المريض*</u>، <u>رقم الدواء*</u>، الكمية)</li>
+                    </ul>
+                    <div class="bg-slate-50 p-3 rounded-xl text-xs space-y-1 mb-3">
+                      <p><strong>المفاتيح الأساسية:</strong> المريض (رقم المريض)، الغرفة (رقم الغرفة)، الدواء (رقم الدواء)، المريض–الدواء (مركب: رقم المريض + رقم الدواء).</p>
+                      <p><strong>المفاتيح الأجنبية:</strong> (رقم الغرفة) في جدول المريض، و(رقم المريض، رقم الدواء) في جدول المريض–الدواء.</p>
+                      <p><strong>العلاقات:</strong> المريض والدواء (متعدد لمتعدد)، المريض والغرفة (متعدد لواحد).</p>
+                    </div>
+                  </div>
+
+                  <!-- System 3: Library & Bank -->
+                  <div class="grid md:grid-cols-2 gap-4">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                      <h4 class="font-bold text-primary mb-2">ج) نظام مكتبة</h4>
+                      <p class="text-xs text-slate-700 leading-relaxed">الطالب يستعير أكثر من كتاب والكتاب يستعيره أكثر من طالب (علاقة <strong>متعدد لمتعدد</strong>). نكسرها بجدول وصلة <strong>(الطالب – الكتاب)</strong> وحقوله: (رقم الطالب، كود الكتاب، تاريخ الاستلام) ومفتاحه مركب.</p>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                      <h4 class="font-bold text-primary mb-2">د) نظام بنك</h4>
+                      <p class="text-xs text-slate-700 leading-relaxed">الموظف (<u>رقم الموظف</u>، اسم الموظف)، العميل (<u>رقم العميل</u>، اسم العميل)، العملية (<u>رقم العملية</u>، رقم الموظف*، رقم العميل*، نوع العملية). العلاقة بين الموظف والعملية: <strong>واحد لمتعدد</strong>.</p>
+                    </div>
+                  </div>
+                `
+              }
+            ],
+            questions: [
+              {
+                id: 'u1_l1_q1', type: 'mcq', points: 5,
+                question: 'ما هو امتداد ملف قاعدة البيانات في برنامج MS Access وأقصى حجم له؟',
+                options: ['.mdb و 4GB', '.accdb و 2GB', '.sql و 1GB', '.xlsx و 2GB'],
+                answer: 1,
+                explanation: 'يُحفظ ملف MS Access بامتداد .accdb وأقصى حجم له 2GB.'
+              },
+              {
+                id: 'u1_l1_q2', type: 'mcq', points: 5,
+                question: 'ما هي الخاصية التي تضمن التوافق والتناسق في القيم المدخلة بين جدولين مرتبطين؟',
+                options: ['المفتاح المركب', 'النماذج', 'التكامل المرجعي', 'الفهرسة'],
+                answer: 2,
+                explanation: 'التكامل المرجعي يضمن التوافق والتناسق في القيم المدخلة إلى جدولين مرتبطين.'
+              },
+              {
+                id: 'u1_l1_q3', type: 'essay', points: 10,
+                question: 'علل: يُعد تجميع مكونات قاعدة بيانات Access في ملف واحد ميزة وعيب في نفس الوقت.',
+                modelAnswer: 'ميزة لأنها تسهل التعامل مع القاعدة ومكوناتها، وعيب لأنه إذا تلف أحد المكونات تتلف القاعدة كاملة.',
+                keywords: ['تسهل', 'التعامل', 'تلف', 'تتلف', 'كاملة', 'ميزة', 'عيب']
+              },
+              {
+                id: 'u1_l1_q4', type: 'essay', points: 10,
+                question: 'علل: يجب تحديد نوع بيانات للحقل عند تصميم الجدول، ويفضل اختيار "نص" لحقل تخصص الطالب بدلاً من "مذكرة".',
+                modelAnswer: 'لتحديد مساحته في الذاكرة وضمان التناسق بين نوع البيانات، ونختار نص بدلاً من مذكرة لتقليل المساحة المستهلكة من الذاكرة.',
+                keywords: ['مساحة', 'الذاكرة', 'التناسق', 'تقليل', 'المستهلكة']
+              }
+            ]
+          },
+          {
+            id: 'u1_l2',
+            title: 'الدرس الثاني: الاستعلامات ولغة SQL',
+            summary: 'شرح شامل لأقسام لغة SQL (DDL, DCL, DML)، وأنواع الاستعلامات الأربعة (Select, Update, Insert Into, Delete)، ومنشئ التعبير مع محاكاة لنوافذ Access.',
+            sections: [
+              {
+                heading: '1. تعريف وأقسام لغة SQL',
+                content: `
+                  <p class="mb-3"><strong>لغة SQL:</strong> هي وسيلة التخاطب مع قاعدة البيانات لإجراء عمليات عليها مثل استرجاع وحذف وإضافة وتعديل بيانات دون الخوض في تفاصيل وكيفية إنجاز العملية.</p>
+                  <div class="grid md:grid-cols-3 gap-3 mb-4 text-sm">
+                    <div class="bg-blue-50 border border-blue-200 p-3 rounded-xl"><strong class="text-primary block mb-1">DDL (تعريف البيانات)</strong>أوامر لإنشاء القاعدة أو حذفها، وإنشاء وتعديل وحذف الجداول.</div>
+                    <div class="bg-amber-50 border border-amber-200 p-3 rounded-xl"><strong class="text-amber-800 block mb-1">DCL (التحكم بالبيانات)</strong>أوامر لتحديد صلاحيات مستخدمي القاعدة من حيث الوصول واستخدام مكوناتها.</div>
+                    <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-xl"><strong class="text-emerald-800 block mb-1">DML (معالجة البيانات)</strong>أوامر لاسترجاع البيانات أو حذف أو تعديل أو إدخال سجلات بمعايير معينة.</div>
+                  </div>
+                  <p class="text-sm text-slate-600"><strong>طرق إنشاء استعلام:</strong> 1) معالج الاستعلامات &nbsp; 2) تصميم استعلام &nbsp; 3) لغة SQL.</p>
+                `
+              },
+              {
+                heading: '2. أنواع الاستعلامات الأربعة (مع أمثلة من الملفات المرفقة)',
+                content: `
+                  <div class="space-y-4">
+                    <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                      <h4 class="font-bold text-primary mb-2">أولاً: استعلام التحديد (Select) - الافتراضي في Access</h4>
+                      <p class="text-sm text-slate-700 mb-2">ناتجه جدول مؤقت أعمدته الحقول المختارة وصفوفه يحددها شرط <code class="sql-code bg-slate-100 px-1 rounded">Where</code>. عبارة <code class="sql-code bg-slate-100 px-1 rounded">Order By</code> للترتيب (وعند عدم اختيار حقل يرتب تصاعدياً حسب المفتاح الأساسي).</p>
+                      <div class="bg-slate-900 text-emerald-300 p-3 rounded-lg text-xs sm:text-sm sql-code overflow-x-auto">
+Select Pid, Pname From Project Where cost &gt; 20000 And date &lt; #1/1/2022#;<br/>
+Select name, depName From doctor, department Where department.depID = doctor.depID;<br/>
+Select Count(doctor.docID) As Count_docID From doctor Where salary &gt;= 5000;
+                      </div>
+                    </div>
+
+                    <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                      <h4 class="font-bold text-primary mb-2">ثانياً: استعلام التحديث (Update)</h4>
+                      <div class="bg-slate-900 text-sky-300 p-3 rounded-lg text-xs sm:text-sm sql-code overflow-x-auto">
+Update Employee Set salary = 1.1 * [salary] Where salary &gt;= 2000;<br/>
+Update doctor Set address = "رفح" Where address = "غزة";
+                      </div>
+                    </div>
+
+                    <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                      <h4 class="font-bold text-primary mb-2">ثالثاً: استعلام الإدخال أو الإلحاق (Insert Into)</h4>
+                      <p class="text-xs text-slate-600 mb-2">أسباب تعذر إدخال سجل: تكرار المفتاح الأساسي، قيمة الأساسي فارغة، قيمة الأجنبي غير متوفرة، اختلاف نوع البيانات.</p>
+                      <div class="bg-slate-900 text-amber-300 p-3 rounded-lg text-xs sm:text-sm sql-code overflow-x-auto">
+Insert Into Engineer (engID, name, salary, dob, depID) Values (502, "سعيد محمد", 3400, #2/3/2000#, 8);<br/>
+Insert Into Eng (engID, name, depID) Select Engineer.engID, Engineer.name, Engineer.depID From Engineer;
+                      </div>
+                    </div>
+
+                    <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                      <h4 class="font-bold text-primary mb-2">رابعاً: استعلام الحذف (Delete)</h4>
+                      <div class="bg-slate-900 text-rose-300 p-3 rounded-lg text-xs sm:text-sm sql-code overflow-x-auto">
+Delete From Customer Where name = "Nedal";<br/>
+Delete * From Department;
+                      </div>
+                    </div>
+                  </div>
+                `
+              },
+              {
+                heading: '3. محاكاة شبكة تصميم الاستعلام في MS Access',
+                content: `
+                  <div class="overflow-x-auto bg-slate-100 border-2 border-slate-300 rounded-xl p-2 shadow-inner">
+                    <table class="w-full text-xs sm:text-sm bg-white border border-slate-300 text-center">
+                      <tr class="bg-slate-200 font-bold"><td class="border p-2 text-right w-24">الحقل:</td><td class="border p-2 sql-code">proID</td><td class="border p-2 sql-code">Pname</td><td class="border p-2 sql-code">date</td><td class="border p-2 sql-code">cost</td></tr>
+                      <tr><td class="border p-2 text-right font-bold bg-slate-50">الجدول:</td><td class="border p-2 sql-code">Project</td><td class="border p-2 sql-code">Project</td><td class="border p-2 sql-code">Project</td><td class="border p-2 sql-code">Project</td></tr>
+                      <tr><td class="border p-2 text-right font-bold bg-slate-50">فرز:</td><td class="border p-2"></td><td class="border p-2"></td><td class="border p-2"></td><td class="border p-2 text-primary font-bold">تصاعدي</td></tr>
+                      <tr><td class="border p-2 text-right font-bold bg-slate-50">إظهار:</td><td class="border p-2">☑️</td><td class="border p-2">☑️</td><td class="border p-2">☐</td><td class="border p-2">☑️</td></tr>
+                      <tr><td class="border p-2 text-right font-bold bg-slate-50">المعايير:</td><td class="border p-2"></td><td class="border p-2"></td><td class="border p-2 sql-code">&lt;#31/12/2022#</td><td class="border p-2 sql-code">&lt;20000</td></tr>
+                    </table>
+                    <p class="text-xs text-slate-600 mt-2"><strong>أداة منشئ التعبير:</strong> نحصل عليها بالضغط بالزر الأيمن في خانة المعايير ثم اختيار "إنشاء" لبناء تعبيرات رياضية أو منطقية.</p>
+                  </div>
+                `
+              }
+            ],
+            questions: [
+              {
+                id: 'u1_l2_q1', type: 'mcq', points: 5,
+                question: 'أي من أقسام لغة SQL يختص بتحديد صلاحيات المستخدمين للوصول إلى مكونات القاعدة؟',
+                options: ['DDL', 'DML', 'DCL', 'SQL UI'],
+                answer: 2,
+                explanation: 'قسم DCL (Data Control Language) يختص بتحديد صلاحيات المستخدمين.'
+              },
+              {
+                id: 'u1_l2_q2', type: 'essay', points: 10,
+                question: 'علل: عند تشابه اسم الحقل في جدولين يوضع اسم الجدول متبوعاً بنقطة قبل اسم الحقل.',
+                modelAnswer: 'لتحديد مصدر بيانات الحقل والتمييز بينهما.',
+                keywords: ['تحديد', 'مصدر', 'البيانات', 'التمييز', 'بينهما']
+              },
+              {
+                id: 'u1_l2_q3', type: 'essay', points: 10,
+                question: 'اكتب استعلام SQL لحذف بيانات الطالب (Saed) من جدول Student.',
+                modelAnswer: 'Delete From Student Where name = "Saed";',
+                keywords: ['delete', 'from', 'student', 'where', 'saed']
+              },
+              {
+                id: 'u1_l2_q4', type: 'essay', points: 10,
+                question: 'ماذا يحدث في حال عدم اختيار أي حقل للترتيب من خلاله في استعلام التحديد Select؟',
+                modelAnswer: 'يتم الترتيب بناءً على قيمة المفتاح الأساسي تصاعدياً.',
+                keywords: ['الترتيب', 'المفتاح', 'الأساسي', 'تصاعدي', 'تصاعديا']
+              }
+            ]
+          }
+        ],
+        exam: {
+          id: 'u1_exam',
+          title: 'اختبار الوحدة الأولى: قواعد البيانات',
+          questions: [
+            {
+              id: 'u1_e1', type: 'mcq', points: 10,
+              question: 'في Access، عند إنشاء استعلام جديد من تبويب إنشاء فإن نوعه الافتراضي يكون:',
+              options: ['حذف Delete', 'تحديث Update', 'تحديد Select', 'إلحاق Append'],
+              answer: 2,
+              explanation: 'النوع الافتراضي لأي استعلام جديد هو استعلام التحديد Select.'
+            },
+            {
+              id: 'u1_e2', type: 'essay', points: 10,
+              question: 'اذكر سببين من أسباب تعذر إدخال سجل جديد إلى جدول باستخدام Insert Into.',
+              modelAnswer: 'تكرار المفتاح الأساسي، قيمة المفتاح الأساسي فارغة، قيمة المفتاح الأجنبي غير متوفرة، أو اختلاف نوع بيانات القيم.',
+              keywords: ['تكرار', 'الأساسي', 'فارغة', 'الأجنبي', 'نوع', 'البيانات']
+            },
+            {
+              id: 'u1_e3', type: 'essay', points: 10,
+              question: 'اكتب استعلام SQL لاسترجاع عدد سجلات الطلاب من جدول Student.',
+              modelAnswer: 'Select Count(Student.ID) As Count_ID From Student;',
+              keywords: ['select', 'count', 'student', 'from']
+            }
+          ]
+        }
+      },
+      {
+        id: 'unit2',
+        title: 'الوحدة الثانية: تطبيقات الهواتف الذكية',
+        icon: '📱',
+        color: 'from-sky-700 to-cyan-600',
+        lessons: [
+          {
+            id: 'u2_l1',
+            title: 'الدرس الأول: أنظمة تشغيل الهواتف الذكية',
+            summary: 'نظام Android وميزاته وجمع القمامة، الواقع الافتراضي والمعزز ومجساتهما، نظام iOS، والمقارنات الشاملة مع التطبيقات الأصيلة والهجينة.',
+            sections: [
+              {
+                heading: '1. مقارنة شاملة بين Android و iOS و Windows Phone',
+                content: `
+                  <div class="overflow-x-auto mb-4">
+                    <table class="w-full text-xs sm:text-sm border-collapse bg-white rounded-xl overflow-hidden shadow-sm border border-slate-200">
+                      <thead class="bg-secondary text-white">
+                        <tr><th class="p-3 text-right">البند</th><th class="p-3 text-right">Android</th><th class="p-3 text-right">iOS</th><th class="p-3 text-right">Windows Phone</th></tr>
+                      </thead>
+                      <tbody class="divide-y divide-slate-100">
+                        <tr><td class="p-3 font-bold">الشركة المطورة</td><td class="p-3">Google</td><td class="p-3">Apple</td><td class="p-3">Microsoft</td></tr>
+                        <tr><td class="p-3 font-bold">لغات التطبيقات الأصيلة</td><td class="p-3 sql-code">Java, C++</td><td class="p-3 sql-code">Objective-C, Swift</td><td class="p-3 sql-code">C#.NET, VB.NET</td></tr>
+                        <tr><td class="p-3 font-bold">امتداد الملف التنفيذي</td><td class="p-3 sql-code">.apk</td><td class="p-3 sql-code">.ipa</td><td class="p-3 sql-code">.xap</td></tr>
+                        <tr><td class="p-3 font-bold">المصدر</td><td class="p-3">مفتوح المصدر</td><td class="p-3">مغلق المصدر</td><td class="p-3">مغلق المصدر</td></tr>
+                        <tr><td class="p-3 font-bold">جمع القمامة (الذاكرة)</td><td class="p-3 text-emerald-700 font-bold">متوفرة</td><td class="p-3 text-slate-500">غير موجودة</td><td class="p-3">-</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="grid md:grid-cols-2 gap-3 text-sm">
+                    <div class="bg-sky-50 p-3 rounded-xl border border-sky-200"><strong>الواقع الافتراضي (VR):</strong> تقنية تحاكي بيئة حقيقية أو متعددة الأبعاد (مثل فيديو 360°) وتحتاج لـ 3 مجسات تعمل معاً: <strong>التسارع، الدوران، المغناطيسية</strong>.</div>
+                    <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200"><strong>الواقع المعزز (AR):</strong> ربط معالم من الواقع الحقيقي بعنصر افتراضي مناسب (صورة/فيديو) عبر الكاميرا. مثال: تطبيق <strong>Aurasma</strong>.</div>
+                  </div>
+                `
+              },
+              {
+                heading: '2. التطبيقات الأصيلة مقابل الهجينة',
+                content: `
+                  <ul class="space-y-2 text-sm text-slate-700">
+                    <li>• <strong>التطبيقات الأصيلة:</strong> مصممة بلغات برمجة النظام (Java, Swift) لتعمل في بيئة نظام تشغيل واحد فقط.</li>
+                    <li>• <strong>التطبيقات الهجينة:</strong> تستخدم لغات تطوير الويب (<code class="sql-code bg-slate-100 px-1 rounded">HTML5, CSS, JS</code>) لتعمل في عدة أنظمة تشغيل.</li>
+                  </ul>
+                `
+              }
+            ],
+            questions: [
+              {
+                id: 'u2_l1_q1', type: 'mcq', points: 5,
+                question: 'ما هو امتداد الملف التنفيذي للتطبيقات الأصيلة في نظام iOS؟',
+                options: ['.apk', '.ipa', '.xap', '.skp'],
+                answer: 1,
+                explanation: 'نظام iOS يستخدم الامتداد .ipa بينما Android يستخدم .apk.'
+              },
+              {
+                id: 'u2_l1_q2', type: 'essay', points: 10,
+                question: 'علل: يحتاج نظام Android إلى ذاكرة عشوائية (RAM) كبيرة نسبياً عند فتح تطبيق ما.',
+                modelAnswer: 'لوجود خاصية جمع القمامة التي هي جزء من النظام وتقوم بإعادة تدوير الذاكرة وتستهلك مساحة كبيرة منها.',
+                keywords: ['جمع', 'القمامة', 'تستهلك', 'مساحة', 'الذاكرة']
+              },
+              {
+                id: 'u2_l1_q3', type: 'essay', points: 10,
+                question: 'علل: الأجهزة التي تستخدم نظام iOS غير معرضة للفيروسات غالباً.',
+                modelAnswer: 'لأنه يوجد متجر واحد فقط مخصص لتنزيل التطبيقات وهو App Store ويتم فحص التطبيقات عليه بشكل مستمر.',
+                keywords: ['متجر', 'واحد', 'app', 'store', 'فحص', 'مستمر']
+              }
+            ]
+          },
+          {
+            id: 'u2_l2',
+            title: 'الدرس الثاني: تطبيقات الهواتف (App Inventor)',
+            summary: 'واجهتي Designer و Blocks، الأدوات والخصائص، ولبنات البرمجة (Math, Control, Variables, Text, Logic).',
+            sections: [
+              {
+                heading: 'واجهتا البرنامج وأهم اللبنات',
+                content: `
+                  <div class="grid md:grid-cols-2 gap-3 mb-4 text-sm">
+                    <div class="bg-white border border-slate-200 p-3 rounded-xl shadow-sm"><strong class="text-primary">واجهة التصميم (Designer):</strong> لبناء الشكل العام بإضافة الأدوات (Label, TextBox, Button, Image) وضبط خصائصها.</div>
+                    <div class="bg-white border border-slate-200 p-3 rounded-xl shadow-sm"><strong class="text-primary">واجهة البرمجة (Blocks):</strong> لتجميع اللبنات البرمجية وبرمجة الأحداث مثل <code class="sql-code bg-slate-100 px-1 rounded">Button1.Click</code> و <code class="sql-code bg-slate-100 px-1 rounded">Screen1.Initialize</code>.</div>
+                  </div>
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-xs sm:text-sm bg-white border border-slate-200 rounded-xl overflow-hidden">
+                      <thead class="bg-slate-800 text-white"><tr><th class="p-2.5 text-right">اللبنة</th><th class="p-2.5 text-right">المجموعة</th><th class="p-2.5 text-right">الوظيفة</th></tr></thead>
+                      <tbody class="divide-y divide-slate-100">
+                        <tr><td class="p-2.5 sql-code font-bold">floor</td><td class="p-2.5">Math</td><td class="p-2.5">إزالة الجزء العشري من العدد وإبقاء الصحيح</td></tr>
+                        <tr><td class="p-2.5 sql-code font-bold">modulo of</td><td class="p-2.5">Math</td><td class="p-2.5">إيجاد باقي قسمة عدد على عدد آخر</td></tr>
+                        <tr><td class="p-2.5 sql-code font-bold">square root</td><td class="p-2.5">Math</td><td class="p-2.5">إيجاد الجذر التربيعي للعدد</td></tr>
+                        <tr><td class="p-2.5 sql-code font-bold">min</td><td class="p-2.5">Math</td><td class="p-2.5">إيجاد العدد الأقل بين قيمتين أو أكثر</td></tr>
+                        <tr><td class="p-2.5 sql-code font-bold">if / then / else</td><td class="p-2.5">Control</td><td class="p-2.5">لبنة اتخاذ القرار وفحص شرط معين</td></tr>
+                        <tr><td class="p-2.5 sql-code font-bold">set / get global</td><td class="p-2.5">Variables</td><td class="p-2.5">إسناد قيمة للمتغير أو إحضار قيمته</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                `
+              }
+            ],
+            questions: [
+              {
+                id: 'u2_l2_q1', type: 'mcq', points: 5,
+                question: 'ما هي وظيفة اللبنة floor الموجودة في مجموعة Math؟',
+                options: ['حساب الجذر التربيعي', 'إيجاد باقي القسمة', 'إزالة الجزء العشري وإبقاء الصحيح', 'مقارنة عددين'],
+                answer: 2,
+                explanation: 'اللبنة floor تقوم بإزالة الجزء العشري وإبقاء العدد الصحيح فقط.'
+              },
+              {
+                id: 'u2_l2_q2', type: 'essay', points: 10,
+                question: 'ما الفرق بين خاصية Text والأمر Rename في برنامج App Inventor؟',
+                modelAnswer: 'Text لتغيير النص الظاهري على الأداة، بينما Rename لتغيير الاسم البرمجي للأداة.',
+                keywords: ['الظاهري', 'النص', 'البرمجي', 'الاسم']
+              }
+            ]
+          }
+        ],
+        exam: {
+          id: 'u2_exam',
+          title: 'اختبار الوحدة الثانية: تطبيقات الهواتف الذكية',
+          questions: [
+            {
+              id: 'u2_e1', type: 'mcq', points: 10,
+              question: 'أي من المجسات التالية لا يُعد من المجسات الأساسية لدعم تقنية الواقع الافتراضي VR؟',
+              options: ['التسارع', 'الدوران', 'المغناطيسية', 'الضوء'],
+              answer: 3,
+              explanation: 'المجسات الثلاثة اللازمة للواقع الافتراضي هي: التسارع، الدوران، والمغناطيسية.'
+            },
+            {
+              id: 'u2_e2', type: 'essay', points: 10,
+              question: 'ما الفرق بين لبنة Set ولبنة Get في مجموعة المتغيرات Variables؟',
+              modelAnswer: 'جملة Set لتغيير وإسناد قيمة للمتغير، بينما جملة Get لإحضار القيمة المخزنة فيه.',
+              keywords: ['إسناد', 'تغيير', 'إحضار', 'القيمة']
+            }
+          ]
+        }
+      },
+      {
+        id: 'unit3',
+        title: 'الوحدة الثالثة: شبكات الاتصال',
+        icon: '🌐',
+        color: 'from-emerald-700 to-teal-600',
+        lessons: [
+          {
+            id: 'u3_l1',
+            title: 'الدرس الأول: طبقات الاتصال (نموذج OSI)',
+            summary: 'الطبقات الـ 7 لنموذج OSI، الطبقات العليا (الجلسة، التقديم، التطبيقات)، أنواع التخاطب Half/Full Duplex، والبروتوكولات.',
+            sections: [
+              {
+                heading: '1. طبقات نموذج OSI السبع بالترتيب',
+                content: `
+                  <div class="grid grid-cols-1 sm:grid-cols-7 gap-2 text-center text-xs mb-4">
+                    <div class="bg-blue-900 text-white p-2.5 rounded-xl font-bold">7<br/>التطبيقات<br/>Application</div>
+                    <div class="bg-blue-800 text-white p-2.5 rounded-xl font-bold">6<br/>التقديم<br/>Presentation</div>
+                    <div class="bg-blue-700 text-white p-2.5 rounded-xl font-bold">5<br/>الجلسة<br/>Session</div>
+                    <div class="bg-sky-600 text-white p-2.5 rounded-xl font-bold">4<br/>النقل<br/>Transport</div>
+                    <div class="bg-teal-600 text-white p-2.5 rounded-xl font-bold">3<br/>الشبكة<br/>Network</div>
+                    <div class="bg-emerald-600 text-white p-2.5 rounded-xl font-bold">2<br/>وصل البيانات<br/>Data Link</div>
+                    <div class="bg-slate-700 text-white p-2.5 rounded-xl font-bold">1<br/>الفيزيائية<br/>Physical</div>
+                  </div>
+                  <p class="text-sm text-slate-700"><strong>وظيفة طبقة النقل:</strong> تقسيم البيانات إلى قطع (Segments) عند المرسل وتجميعها بالترتيب عند المستقبل، وهي مسؤولة عن عنونة المنافذ (Port Addressing).</p>
+                `
+              },
+              {
+                heading: '2. الطبقات العليا (الجلسة، التقديم، التطبيقات)',
+                content: `
+                  <div class="space-y-3 text-sm">
+                    <div class="bg-white border border-slate-200 p-4 rounded-xl shadow-sm">
+                      <h4 class="font-bold text-primary mb-1">الطبقة الخامسة: الجلسة (Session)</h4>
+                      <p class="text-slate-700 mb-2">مسؤولة عن فتح وإغلاق وإدارة الجلسة (التخاطب) بين جهازين. أنواع التخاطب:</p>
+                      <ul class="list-disc list-inside text-slate-600 space-y-1">
+                        <li><strong>نصف ازدواج (Half-Duplex):</strong> نقل البيانات في اتجاه واحد على نفس حامل الإشارة في وقت معين.</li>
+                        <li><strong>كامل الازدواج (Full-Duplex):</strong> نقل البيانات في اتجاهين في نفس الوقت.</li>
+                      </ul>
+                      <p class="text-xs text-slate-500 mt-2">خدمات: المصادقة، التفويض، استعادة الجلسة (التفتيش والاستعادة). البروتوكولات: PPTP, L2TP, RPC, ASP.</p>
+                    </div>
+                    <div class="bg-white border border-slate-200 p-4 rounded-xl shadow-sm">
+                      <h4 class="font-bold text-primary mb-1">الطبقة السادسة: التقديم / العرض (Presentation)</h4>
+                      <p class="text-slate-700">مسؤولة عن تنسيق البيانات وتسليمها للتطبيقات. أهم خدماتها: <strong>الترميز</strong> (مثل تحويل EBCDIC إلى ASCII، وملفات الوسائط midi/mpeg والصور jpeg/gif)، <strong>ضغط البيانات</strong> لتقليل حجمها وتخفيف العبء عن الشبكة، و<strong>التشفير وفك التشفير</strong>. البروتوكولات: NDR, XDR, LLP.</p>
+                    </div>
+                    <div class="bg-white border border-slate-200 p-4 rounded-xl shadow-sm">
+                      <h4 class="font-bold text-primary mb-1">الطبقة السابعة: التطبيقات (Application)</h4>
+                      <p class="text-slate-700 mb-2">نافذة لإجراء العمليات على التطبيقات المفتوحة. أبرز بروتوكولاتها:</p>
+                      <div class="flex flex-wrap gap-2 text-xs">
+                        <span class="bg-slate-100 px-2.5 py-1 rounded-lg border"><strong>Telnet:</strong> دخول عن بعد</span>
+                        <span class="bg-slate-100 px-2.5 py-1 rounded-lg border"><strong>FTP:</strong> نقل الملفات</span>
+                        <span class="bg-slate-100 px-2.5 py-1 rounded-lg border"><strong>SMTP:</strong> نقل البريد</span>
+                        <span class="bg-slate-100 px-2.5 py-1 rounded-lg border"><strong>DNS:</strong> نظام اسم المجال</span>
+                        <span class="bg-slate-100 px-2.5 py-1 rounded-lg border"><strong>SNMP:</strong> إدارة الشبكة</span>
+                      </div>
+                    </div>
+                  </div>
+                `
+              }
+            ],
+            questions: [
+              {
+                id: 'u3_l1_q1', type: 'mcq', points: 5,
+                question: 'أي من البروتوكولات التالية يُستخدم لنقل البريد الإلكتروني في طبقة التطبيقات؟',
+                options: ['FTP', 'Telnet', 'SMTP', 'DNS'],
+                answer: 2,
+                explanation: 'البروتوكول SMTP هو بروتوكول نقل البريد البسيط لنقل البريد الإلكتروني.'
+              },
+              {
+                id: 'u3_l1_q2', type: 'essay', points: 10,
+                question: 'علل: يتم ضغط البيانات في طبقة التقديم (Presentation).',
+                modelAnswer: 'لتقليل حجم البيانات المرسلة وبالتالي تخفيف العبء عن الشبكة.',
+                keywords: ['تقليل', 'حجم', 'تخفيف', 'العبء', 'الشبكة']
+              },
+              {
+                id: 'u3_l1_q3', type: 'essay', points: 10,
+                question: 'وضح الفرق بين التخاطب نصف الازدواج (Half-Duplex) وكامل الازدواج (Full-Duplex).',
+                modelAnswer: 'نصف الازدواج نقل البيانات في اتجاه واحد في وقت معين، بينما كامل الازدواج نقل البيانات في اتجاهين في نفس الوقت.',
+                keywords: ['اتجاه', 'واحد', 'اتجاهين', 'نفس', 'الوقت']
+              }
+            ]
+          }
+        ],
+        exam: {
+          id: 'u3_exam',
+          title: 'اختبار الوحدة الثالثة: شبكات الاتصال (الدرس الأول)',
+          questions: [
+            {
+              id: 'u3_e1', type: 'mcq', points: 10,
+              question: 'تُعد طبقة النقل Transport الطبقة رقم ( ... ) في نموذج OSI:',
+              options: ['الثالثة', 'الرابعة', 'الخامسة', 'السادسة'],
+              answer: 1,
+              explanation: 'ترتيب طبقة النقل هو الرابعة (4) في نموذج OSI.'
+            },
+            {
+              id: 'u3_e2', type: 'essay', points: 10,
+              question: 'ما هي خدمة "استعادة الجلسة" (التفتيش والاستعادة) في طبقة الجلسة؟',
+              modelAnswer: 'تؤمن التزامن بين مستخدمي تطبيقات الشبكة عن طريق وضع نقاط مراقبة على تدفق البيانات، وفي حال حدوث مشكلة يتم إعادة الإرسال من بعد آخر نقطة.',
+              keywords: ['التزامن', 'نقاط', 'مراقبة', 'إعادة', 'الإرسال']
+            }
+          ]
+        }
+      }
+    ];
+
+    // ==================== STATE MANAGEMENT ====================
+    let state = {
+      screen: 'landing', // 'landing', 'student-auth', 'teacher-auth', 'student-dash', 'teacher-dash'
+      authMode: 'login', // 'login', 'register', 'forgot'
+      userRole: null, // 'student', 'teacher'
+      currentUser: null, // { uid, name, email, role }
+      activeTab: 'lessons', // student: 'lessons', 'materials', 'profile' | teacher: 'students', 'materials', 'profile'
+      selectedUnitId: 'unit1',
+      selectedLessonId: 'u1_l1',
+      viewingExam: false,
+      studentProgress: {}, // { questionId: { answer, score, maxScore, status, feedback } }
+      allStudents: [], // loaded for teacher
+      selectedStudent: null,
+      materials: [
+        { id: 'm1', title: 'تلخيص الوحدة الأولى - قواعد البيانات', unit: 'الوحدة الأولى', type: 'ملخص PDF', url: '#' },
+        { id: 'm2', title: 'أوراق عمل SQL وتدريبات شاملة', unit: 'الوحدة الأولى', type: 'تمارين PDF', url: '#' },
+        { id: 'm3', title: 'ملخص الوحدة الثانية - تطبيقات الهواتف', unit: 'الوحدة الثانية', type: 'ملخص PDF', url: '#' },
+        { id: 'm4', title: 'ملخص الوحدة الثالثة - الدرس الأول OSI', unit: 'الوحدة الثالثة', type: 'ملخص PDF', url: '#' },
+      ],
+      searchQuery: ''
+    };
+
+    // Inactivity Auto-Logout Timer (15 minutes)
+    let idleTimer = null;
+    const IDLE_LIMIT_MS = 15 * 60 * 1000;
+    function resetIdleTimer() {
+      if (idleTimer) clearTimeout(idleTimer);
+      if (state.currentUser) {
+        idleTimer = setTimeout(() => {
+          showToast('تم تسجيل خروجك تلقائياً بسبب الخمول لمدة 15 دقيقة لحماية حسابك.', 'warning');
+          handleLogout();
+        }, IDLE_LIMIT_MS);
+      }
+    }
+    ['click', 'mousemove', 'keydown', 'touchstart', 'scroll'].forEach(evt =>
+      document.addEventListener(evt, resetIdleTimer, { passive: true })
+    );
+
+    // ==================== HELPER UI FUNCTIONS ====================
+    window.showToast = function(msg, type = 'info') {
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        warning: 'bg-amber-500 text-white',
+        info: 'bg-primary text-white'
+      };
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-sm font-medium pointer-events-auto fade-in flex items-center justify-between gap-3`;
+      el.innerHTML = `<span>${msg}</span><button onclick="this.parentElement.remove()" class="opacity-80 hover:opacity-100">✕</button>`;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 4500);
+    };
+
+    window.openModal = function(html) {
+      document.getElementById('modal-content').innerHTML = html;
+      const overlay = document.getElementById('modal-overlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    };
+
+    window.closeModal = function() {
+      const overlay = document.getElementById('modal-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    };
+
+    // Smart Essay / SQL Grader (Keyword Matching)
+    function gradeEssayAnswer(userText, keywords, maxPoints) {
+      if (!userText || !userText.trim()) return { score: 0, status: 'تحتاج مراجعة', matched: 0 };
+      const clean = userText.toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+      let matched = 0;
+      keywords.forEach(kw => {
+        const cleanKw = kw.toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+        if (clean.includes(cleanKw)) matched++;
+      });
+      const ratio = matched / Math.max(keywords.length, 1);
+      if (ratio >= 0.6) return { score: maxPoints, status: 'إجابة ممتازة (كاملة)', matched };
+      if (ratio >= 0.3) return { score: Math.ceil(maxPoints * 0.6), status: 'إجابة جزئية جيدة', matched };
+      return { score: Math.ceil(maxPoints * 0.2), status: 'تحتاج مراجعة', matched };
+    }
+
+    // ==================== FIRESTORE SYNC HELPERS ====================
+    async function saveProgressToFirestore(qId, record) {
+      state.studentProgress[qId] = record;
+      if (!firebaseReady || !state.currentUser || !auth.currentUser) return;
+      try {
+        const progressRef = doc(db, 'artifacts', appId, 'public', 'data', 'students', state.currentUser.uid);
+        await setDoc(progressRef, {
+          uid: state.currentUser.uid,
+          name: state.currentUser.name,
+          email: state.currentUser.email,
+          progress: state.studentProgress,
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (e) {
+        console.warn("Firestore save fallback:", e);
+      }
+    }
+
+    async function loadTeacherData() {
+      if (!firebaseReady) return;
+      try {
+        const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'students');
+        onSnapshot(colRef, (snap) => {
+          const list = [];
+          snap.forEach(d => list.push(d.data()));
+          state.allStudents = list;
+          if (state.screen === 'teacher-dash') render();
+        }, (err) => console.warn("Snapshot students error:", err));
+      } catch (e) { console.warn(e); }
+    }
+
+    async function loadMaterialsFromFirestore() {
+      if (!firebaseReady) return;
+      try {
+        const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'materials');
+        onSnapshot(colRef, (snap) => {
+          if (!snap.empty) {
+            const list = [];
+            snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+            state.materials = list;
+            if (state.activeTab === 'materials') render();
+          }
+        }, (err) => console.warn("Snapshot materials error:", err));
+      } catch (e) { console.warn(e); }
+    }
+
+    // ==================== AUTH HANDLERS ====================
+    window.goToScreen = function(screenName, role = null) {
+      state.screen = screenName;
+      state.authMode = 'login';
+      if (role) state.userRole = role;
+      render();
+    };
+
+    window.setAuthMode = function(mode) {
+      state.authMode = mode;
+      render();
+    };
+
+    window.handleAuthSubmit = async function(e) {
+      e.preventDefault();
+      const form = e.target;
+      const email = form.email?.value?.trim() || '';
+      const password = form.password?.value || '';
+      const name = form.name?.value?.trim() || (state.userRole === 'teacher' ? 'المعلم' : 'طالب');
+
+      if (state.authMode === 'forgot') {
+        if (!email) return showToast('يرجى إدخال البريد الإلكتروني', 'error');
+        try {
+          if (firebaseReady) await sendPasswordResetEmail(auth, email);
+          showToast('تم إرسال رابط استرداد كلمة المرور إلى بريدك الإلكتروني.', 'success');
+          state.authMode = 'login';
+          render();
+        } catch (err) {
+          showToast('تم إرسال طلب استرداد كلمة المرور (تأكد من إعداد Firebase).', 'info');
+        }
+        return;
+      }
+
+      if (state.authMode === 'register') {
+        try {
+          let uid = 'local-' + Date.now();
+          if (firebaseReady && firebaseConfig.apiKey !== "DEMO_API_KEY") {
+            const cred = await createUserWithEmailAndPassword(auth, email, password);
+            uid = cred.user.uid;
+            await sendEmailVerification(cred.user);
+            showToast('تم إنشاء الحساب وإرسال رابط/كود التفعيل لبريدك الإلكتروني!', 'success');
+          } else {
+            showToast('تم إنشاء الحساب بنجاح! (وضع التجربة السريعة)', 'success');
+          }
+          state.currentUser = { uid, name, email, role: state.userRole };
+          state.screen = state.userRole === 'teacher' ? 'teacher-dash' : 'student-dash';
+          state.activeTab = state.userRole === 'teacher' ? 'students' : 'lessons';
+          if (state.userRole === 'teacher') loadTeacherData();
+          loadMaterialsFromFirestore();
+          resetIdleTimer();
+          render();
+        } catch (err) {
+          showToast('خطأ في التسجيل: ' + err.message, 'error');
+        }
+        return;
+      }
+
+      // Login
+      try {
+        let uid = 'local-' + email.replace(/[^a-zA-Z0-9]/g, '');
+        if (firebaseReady && firebaseConfig.apiKey !== "DEMO_API_KEY") {
+          const cred = await signInWithEmailAndPassword(auth, email, password);
+          uid = cred.user.uid;
+        }
+        state.currentUser = { uid, name: email.split('@')[0] || 'مستخدم', email, role: state.userRole };
+        state.screen = state.userRole === 'teacher' ? 'teacher-dash' : 'student-dash';
+        state.activeTab = state.userRole === 'teacher' ? 'students' : 'lessons';
+        showToast('تم تسجيل الدخول بنجاح، أهلاً بك!', 'success');
+        if (state.userRole === 'teacher') loadTeacherData();
+        loadMaterialsFromFirestore();
+        resetIdleTimer();
+        render();
+      } catch (err) {
+        showToast('خطأ في تسجيل الدخول: ' + err.message, 'error');
+      }
+    };
+
+    window.handleLogout = async function() {
+      if (idleTimer) clearTimeout(idleTimer);
+      try { if (firebaseReady) await signOut(auth); } catch (e) {}
+      state.currentUser = null;
+      state.screen = 'landing';
+      state.studentProgress = {};
+      showToast('تم تسجيل الخروج بنجاح.', 'info');
+      render();
+    };
+
+    window.handleChangePassword = async function(e) {
+      e.preventDefault();
+      const newPass = e.target.newPassword.value;
+      if (newPass.length < 6) return showToast('كلمة المرور يجب أن تكون 6 أحرف على الأقل.', 'error');
+      try {
+        if (firebaseReady && auth.currentUser) {
+          await updatePassword(auth.currentUser, newPass);
+        }
+        showToast('تم تحديث كلمة المرور بنجاح!', 'success');
+        e.target.reset();
+      } catch (err) {
+        showToast('تعذر تغيير كلمة المرور: ' + err.message, 'error');
+      }
+    };
+
+    // ==================== LESSON & QUESTION ACTIONS ====================
+    window.selectLesson = function(unitId, lessonId) {
+      state.selectedUnitId = unitId;
+      state.selectedLessonId = lessonId;
+      state.viewingExam = false;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.selectExam = function(unitId) {
+      state.selectedUnitId = unitId;
+      state.viewingExam = true;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.answerMCQ = function(qId, selectedIndex, correctIndex, points, explanation) {
+      const isCorrect = selectedIndex === correctIndex;
+      const record = {
+        type: 'mcq',
+        answer: selectedIndex,
+        score: isCorrect ? points : 0,
+        maxScore: points,
+        status: isCorrect ? 'إجابة صحيحة ✓' : 'إجابة غير صحيحة ✕',
+        feedback: explanation
+      };
+      saveProgressToFirestore(qId, record);
+      showToast(isCorrect ? `أحسنت! حصلت على ${points}/${points}` : 'حاول مرة أخرى أو راجع التوضيح.', isCorrect ? 'success' : 'error');
+      render();
+    };
+
+    window.answerEssay = function(e, qId) {
+      e.preventDefault();
+      const text = e.target.answerText.value;
+      if (!text.trim()) return showToast('يرجى كتابة إجابتك أولاً.', 'warning');
+      const allQs = CURRICULUM.flatMap(u => [...u.lessons.flatMap(l => l.questions), ...u.exam.questions]);
+      const q = allQs.find(x => x.id === qId);
+      if (!q) return;
+      const res = gradeEssayAnswer(text, q.keywords, q.points);
+      const record = {
+        type: 'essay',
+        answer: text,
+        score: res.score,
+        maxScore: q.points,
+        status: res.status,
+        feedback: `الإجابة النموذجية: ${q.modelAnswer}`
+      };
+      saveProgressToFirestore(qId, record);
+      showToast(`تم التصحيح الذكي: ${res.score}/${q.points} (${res.status})`, res.score === q.points ? 'success' : 'info');
+      render();
+    };
+
+    window.handleAddMaterial = async function(e) {
+      e.preventDefault();
+      const title = e.target.title.value.trim();
+      const unit = e.target.unit.value;
+      const url = e.target.url.value.trim() || '#';
+      if (!title) return showToast('يرجى كتابة عنوان الملف.', 'error');
+      const newMat = { title, unit, type: 'ملف مرفق', url, createdAt: Date.now() };
+      state.materials.unshift({ id: 'm-' + Date.now(), ...newMat });
+      try {
+        if (firebaseReady) {
+          await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'materials'), newMat);
+        }
+      } catch (err) { console.warn(err); }
+      showToast('تم إضافة الملف وإظهاره لجميع الطلاب!', 'success');
+      e.target.reset();
+      render();
+    };
+
+    window.setTab = function(tab) {
+      state.activeTab = tab;
+      state.selectedStudent = null;
+      render();
+    };
+
+    window.updateSearch = function(val) {
+      state.searchQuery = val;
+      render();
+    };
+
+    window.viewStudentDetail = function(uid) {
+      state.selectedStudent = state.allStudents.find(s => s.uid === uid) || null;
+      render();
+    };
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderLanding() {
+      return `
+        <div class="flex-1 flex flex-col justify-between bg-gradient-to-br from-slate-50 via-blue-50/40 to-sky-50">
+          <!-- Top Banner -->
+          <header class="w-full py-6 px-4 text-center">
+            <div class="inline-flex items-center gap-2 bg-white border border-blue-100 shadow-sm px-5 py-2.5 rounded-full text-primary font-bold text-sm sm:text-base fade-in">
+              <span>✨</span>
+              <span>أهلاً بالطلاب .. رحلة تعليمية موفقة</span>
+              <span>✨</span>
+            </div>
+          </header>
+
+          <!-- Main Cards -->
+          <main class="flex-1 flex flex-col items-center justify-center px-4 py-8">
+            <div class="text-center max-w-2xl mb-10 fade-in">
+              <h1 class="text-3xl sm:text-5xl font-extrabold text-primary mb-4 leading-tight">منصة تكنولوجيا المعلومات</h1>
+              <p class="text-slate-600 text-base sm:text-lg">التوجيهي العلمي - المنهج الفلسطيني | شرح تفاعلي، إثراء في تحليل الأنظمة و SQL، وتصحيح ذكي للأسئلة.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-3xl w-full fade-in">
+              <!-- Student Card -->
+              <button onclick="goToScreen('student-auth', 'student')" class="group bg-white rounded-3xl p-8 shadow-md hover:shadow-xl border border-slate-200 hover:border-secondary transition-all text-right flex flex-col items-start gap-4">
+                <div class="w-16 h-16 rounded-2xl bg-sky-100 text-secondary flex items-center justify-center text-3xl group-hover:scale-110 transition">🎓</div>
+                <div>
+                  <h2 class="text-2xl font-bold text-primary mb-1">الدخول كطالب</h2>
+                  <p class="text-slate-500 text-sm">تصفح الوحدات والدروس، حل الأسئلة والاختبارات مع التصحيح الذكي، وتحميل الملفات الدراسية.</p>
+                </div>
+                <span class="mt-2 inline-flex items-center gap-1 text-secondary font-bold text-sm">ابدأ الآن ←</span>
+              </button>
+
+              <!-- Teacher Card -->
+              <button onclick="goToScreen('teacher-auth', 'teacher')" class="group bg-white rounded-3xl p-8 shadow-md hover:shadow-xl border border-slate-200 hover:border-primary transition-all text-right flex flex-col items-start gap-4">
+                <div class="w-16 h-16 rounded-2xl bg-blue-100 text-primary flex items-center justify-center text-3xl group-hover:scale-110 transition">👨‍🏫</div>
+                <div>
+                  <h2 class="text-2xl font-bold text-primary mb-1">الدخول كمعلم</h2>
+                  <p class="text-slate-500 text-sm">متابعة إنجازات ودرجات الطلاب، البحث عن الطلاب، ورفع الملفات والملخصات الدراسية.</p>
+                </div>
+                <span class="mt-2 inline-flex items-center gap-1 text-primary font-bold text-sm">لوحة التحكم ←</span>
+              </button>
+            </div>
+          </main>
+
+          <!-- Footer -->
+          <footer class="py-5 text-center border-t border-slate-200/70 bg-white/60 backdrop-blur-sm">
+            <p class="text-primary font-bold text-sm sm:text-base">إعداد م. أيمن نصار</p>
+          </footer>
+        </div>
+      `;
+    }
+
+    function renderAuth() {
+      const isStudent = state.userRole === 'student';
+      const title = isStudent ? 'بوابة الطالب' : 'بوابة المعلم';
+      const modeTitle = state.authMode === 'login' ? 'تسجيل الدخول' : state.authMode === 'register' ? 'إنشاء حساب جديد' : 'استرداد كلمة المرور';
+
+      return `
+        <div class="flex-1 flex flex-col items-center justify-center p-4 bg-gradient-to-br from-slate-50 to-blue-50">
+          <div class="max-w-md w-full bg-white rounded-3xl shadow-xl border border-slate-100 p-8 fade-in">
+            <button onclick="goToScreen('landing')" class="text-sm text-slate-500 hover:text-primary mb-4 inline-flex items-center gap-1">→ العودة للرئيسية</button>
+            <div class="text-center mb-6">
+              <div class="w-16 h-16 mx-auto rounded-2xl ${isStudent ? 'bg-sky-100 text-secondary' : 'bg-blue-100 text-primary'} flex items-center justify-center text-3xl mb-3">
+                ${isStudent ? '🎓' : '👨‍🏫'}
+              </div>
+              <h2 class="text-2xl font-extrabold text-primary">${title}</h2>
+              <p class="text-slate-500 text-sm">${modeTitle}</p>
+            </div>
+
+            <form onsubmit="handleAuthSubmit(event)" class="space-y-4">
+              ${state.authMode === 'register' ? `
+                <div>
+                  <label class="block text-sm font-bold text-slate-700 mb-1">${isStudent ? 'الاسم الكامل' : 'اسم المستخدم'}</label>
+                  <input type="text" name="name" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-secondary focus:ring-2 focus:ring-secondary/20 outline-none" placeholder="${isStudent ? 'مثال: أحمد محمد' : 'مثال: أ. أيمن نصار'}" />
+                </div>
+              ` : ''}
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1">البريد الإلكتروني</label>
+                <input type="email" name="email" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-secondary focus:ring-2 focus:ring-secondary/20 outline-none text-left" dir="ltr" placeholder="name@example.com" />
+              </div>
+              ${state.authMode !== 'forgot' ? `
+                <div>
+                  <label class="block text-sm font-bold text-slate-700 mb-1">كلمة المرور</label>
+                  <input type="password" name="password" required minlength="6" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-secondary focus:ring-2 focus:ring-secondary/20 outline-none text-left" dir="ltr" placeholder="••••••" />
+                </div>
+              ` : ''}
+              <button type="submit" class="w-full py-3 rounded-xl bg-primary hover:bg-blue-900 text-white font-bold shadow-md transition">
+                ${modeTitle}
+              </button>
+            </form>
+
+            <div class="mt-5 flex flex-col gap-2 text-center text-sm">
+              ${state.authMode === 'login' ? `
+                <button onclick="setAuthMode('register')" class="text-secondary font-bold hover:underline">ليس لديك حساب؟ سجل الآن</button>
+                <button onclick="setAuthMode('forgot')" class="text-slate-500 hover:underline">نسيت كلمة المرور؟</button>
+              ` : `
+                <button onclick="setAuthMode('login')" class="text-primary font-bold hover:underline">العودة لتسجيل الدخول</button>
+              `}
+            </div>
+          </div>
+          <p class="mt-6 text-xs text-slate-400">إعداد م. أيمن نصار</p>
+        </div>
+      `;
+    }
+
+    function renderQuestionCard(q, idx) {
+      const saved = state.studentProgress[q.id];
+      return `
+        <div class="bg-white border ${saved ? (saved.score === q.points ? 'border-emerald-300 bg-emerald-50/20' : 'border-amber-300 bg-amber-50/10') : 'border-slate-200'} rounded-2xl p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <h4 class="font-bold text-slate-800"><span class="text-primary ml-1">س${idx + 1}:</span> ${q.question}</h4>
+            <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">${q.points} علامات</span>
+          </div>
+
+          ${q.type === 'mcq' ? `
+            <div class="grid sm:grid-cols-2 gap-2.5 mb-3">
+              ${q.options.map((opt, i) => {
+                const isSelected = saved && saved.answer === i;
+                const isCorrect = i === q.answer;
+                let cls = 'border-slate-200 hover:border-secondary hover:bg-sky-50';
+                if (saved) {
+                  if (isCorrect) cls = 'border-emerald-500 bg-emerald-100 text-emerald-900 font-bold';
+                  else if (isSelected) cls = 'border-rose-500 bg-rose-100 text-rose-900';
+                }
+                return `<button onclick="answerMCQ('${q.id}', ${i}, ${q.answer}, ${q.points}, '${q.explanation.replace(/'/g, "\\'")}')" class="p-3 rounded-xl border text-right text-sm transition ${cls}">${opt}</button>`;
+              }).join('')}
+            </div>
+          ` : `
+            <form onsubmit="answerEssay(event, '${q.id}')" class="space-y-2.5">
+              <textarea name="answerText" rows="3" class="w-full p-3 rounded-xl border border-slate-300 focus:border-secondary focus:ring-2 focus:ring-secondary/20 outline-none text-sm" placeholder="اكتب إجابتك هنا ليتم تصحيحها ذكياً...">${saved ? saved.answer : ''}</textarea>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-secondary hover:bg-sky-600 text-white font-bold text-sm transition">تصحيح ذكي وحفظ الإجابة</button>
+            </form>
+          `}
+
+          ${saved ? `
+            <div class="mt-3 p-3 rounded-xl text-xs sm:text-sm ${saved.score === q.points ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}">
+              <div class="font-bold mb-1">${saved.status} — الدرجة: ${saved.score} / ${saved.maxScore}</div>
+              <div>${saved.feedback}</div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderStudentDash() {
+      const unit = CURRICULUM.find(u => u.id === state.selectedUnitId) || CURRICULUM[0];
+      const lesson = unit.lessons.find(l => l.id === state.selectedLessonId) || unit.lessons[0];
+
+      // Calculate total score
+      const totalEarned = Object.values(state.studentProgress).reduce((s, r) => s + (r.score || 0), 0);
+      const totalAnswered = Object.keys(state.studentProgress).length;
+
+      return `
+        <div class="min-h-screen flex flex-col bg-slate-50">
+          <!-- Top Navbar -->
+          <nav class="bg-primary text-white sticky top-0 z-30 shadow-md">
+            <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span class="text-2xl">📘</span>
+                <div>
+                  <div class="font-extrabold text-sm sm:text-base">منصة التكنولوجيا | بوابة الطالب</div>
+                  <div class="text-xs text-sky-200">مرحباً، ${state.currentUser?.name || 'طالبنا العزيز'}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 text-xs sm:text-sm">
+                <button onclick="setTab('lessons')" class="px-3 py-1.5 rounded-lg font-bold transition ${state.activeTab === 'lessons' ? 'bg-white text-primary' : 'hover:bg-white/10'}">الدروس والوحدات</button>
+                <button onclick="setTab('materials')" class="px-3 py-1.5 rounded-lg font-bold transition ${state.activeTab === 'materials' ? 'bg-white text-primary' : 'hover:bg-white/10'}">المادة الدراسية</button>
+                <button onclick="setTab('profile')" class="px-3 py-1.5 rounded-lg font-bold transition ${state.activeTab === 'profile' ? 'bg-white text-primary' : 'hover:bg-white/10'}">حسابي</button>
+                <button onclick="handleLogout()" class="px-3 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 font-bold transition">خروج</button>
+              </div>
+            </div>
+          </nav>
+
+          <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+            <!-- Quick Stats -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
+              <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm"><div class="text-xs text-slate-500">الأسئلة المحلولة</div><div class="text-2xl font-extrabold text-primary">${totalAnswered}</div></div>
+              <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm"><div class="text-xs text-slate-500">مجموع الدرجات</div><div class="text-2xl font-extrabold text-success">${totalEarned}</div></div>
+              <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm col-span-2 sm:col-span-1"><div class="text-xs text-slate-500">الوحدة الحالية</div><div class="text-sm font-bold text-secondary mt-1 truncate">${unit.title}</div></div>
+            </div>
+
+            ${state.activeTab === 'lessons' ? `
+              <div class="grid lg:grid-cols-4 gap-6">
+                <!-- Sidebar Units -->
+                <aside class="lg:col-span-1 space-y-3">
+                  ${CURRICULUM.map(u => `
+                    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+                      <div class="bg-gradient-to-l ${u.color} text-white px-4 py-3 font-bold text-sm flex items-center gap-2">
+                        <span>${u.icon}</span> <span>${u.title}</span>
+                      </div>
+                      <div class="p-2 space-y-1">
+                        ${u.lessons.map(l => `
+                          <button onclick="selectLesson('${u.id}', '${l.id}')" class="w-full text-right px-3 py-2 rounded-xl text-xs sm:text-sm transition ${!state.viewingExam && state.selectedLessonId === l.id ? 'bg-sky-100 text-primary font-bold' : 'hover:bg-slate-100 text-slate-700'}">
+                            ${l.title}
+                          </button>
+                        `).join('')}
+                        <button onclick="selectExam('${u.id}')" class="w-full text-right px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${state.viewingExam && state.selectedUnitId === u.id ? 'bg-emerald-100 text-emerald-800' : 'text-emerald-700 hover:bg-emerald-50'}">
+                          📝 ${u.exam.title}
+                        </button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </aside>
+
+                <!-- Main Lesson Content -->
+                <section class="lg:col-span-3 space-y-6 fade-in">
+                  ${state.viewingExam ? `
+                    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+                      <h2 class="text-2xl font-extrabold text-primary mb-2">${unit.exam.title}</h2>
+                      <p class="text-slate-500 text-sm mb-6">اختبار شامل للوحدة مع تصحيح تلقائي وذكي للأسئلة المقالية.</p>
+                      <div class="space-y-4">
+                        ${unit.exam.questions.map((q, i) => renderQuestionCard(q, i)).join('')}
+                      </div>
+                    </div>
+                  ` : `
+                    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+                      <div class="text-xs font-bold text-secondary mb-1">${unit.title}</div>
+                      <h2 class="text-2xl sm:text-3xl font-extrabold text-primary mb-2">${lesson.title}</h2>
+                      <p class="text-slate-600 text-sm sm:text-base mb-6">${lesson.summary}</p>
+                      <div class="space-y-6">
+                        ${lesson.sections.map(sec => `
+                          <div class="border-t border-slate-100 pt-5">
+                            <h3 class="text-lg font-bold text-slate-800 mb-3">${sec.heading}</h3>
+                            <div>${sec.content}</div>
+                          </div>
+                        `).join('')}
+                      </div>
+                    </div>
+
+                    <div class="space-y-4">
+                      <h3 class="text-xl font-extrabold text-primary flex items-center gap-2"><span>✍️</span> أسئلة وتدريبات الدرس (تصحيح ذكي)</h3>
+                      ${lesson.questions.map((q, i) => renderQuestionCard(q, i)).join('')}
+                    </div>
+                  `}
+                </section>
+              </div>
+            ` : state.activeTab === 'materials' ? `
+              <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm fade-in">
+                <h2 class="text-2xl font-extrabold text-primary mb-4">📚 المادة الدراسية والملخصات</h2>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  ${state.materials.map(m => `
+                    <div class="border border-slate-200 rounded-2xl p-4 hover:shadow-md transition flex flex-col justify-between gap-3">
+                      <div>
+                        <span class="text-xs font-bold bg-sky-100 text-secondary px-2 py-0.5 rounded-full">${m.unit}</span>
+                        <h4 class="font-bold text-slate-800 mt-2">${m.title}</h4>
+                        <p class="text-xs text-slate-500 mt-1">${m.type}</p>
+                      </div>
+                      <a href="${m.url}" target="_blank" class="inline-flex items-center justify-center gap-1 py-2 rounded-xl bg-primary hover:bg-blue-900 text-white text-sm font-bold transition">تحميل الملف ⬇</a>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : `
+              <div class="max-w-lg mx-auto bg-white rounded-3xl p-6 border border-slate-200 shadow-sm fade-in">
+                <h2 class="text-2xl font-extrabold text-primary mb-4">إعدادات الحساب</h2>
+                <p class="text-sm text-slate-600 mb-4">البريد الإلكتروني: <strong dir="ltr">${state.currentUser?.email}</strong></p>
+                <form onsubmit="handleChangePassword(event)" class="space-y-4">
+                  <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">كلمة المرور الجديدة</label>
+                    <input type="password" name="newPassword" required minlength="6" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 outline-none focus:border-secondary" placeholder="أدخل كلمة مرور جديدة (6 أحرف على الأقل)" />
+                  </div>
+                  <button type="submit" class="w-full py-2.5 rounded-xl bg-success hover:bg-emerald-600 text-white font-bold transition">تحديث كلمة المرور</button>
+                </form>
+              </div>
+            `}
+          </main>
+        </div>
+      `;
+    }
+
+    function renderTeacherDash() {
+      const filtered = state.allStudents.filter(s => (s.name || '').toLowerCase().includes(state.searchQuery.toLowerCase()));
+      return `
+        <div class="min-h-screen flex flex-col bg-slate-50">
+          <nav class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+            <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span class="text-2xl">👨‍🏫</span>
+                <div>
+                  <div class="font-extrabold text-sm sm:text-base">لوحة تحكم المعلم</div>
+                  <div class="text-xs text-slate-300">${state.currentUser?.email}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 text-xs sm:text-sm">
+                <button onclick="setTab('students')" class="px-3 py-1.5 rounded-lg font-bold transition ${state.activeTab === 'students' ? 'bg-secondary text-white' : 'hover:bg-white/10'}">قائمة الطلاب</button>
+                <button onclick="setTab('materials')" class="px-3 py-1.5 rounded-lg font-bold transition ${state.activeTab === 'materials' ? 'bg-secondary text-white' : 'hover:bg-white/10'}">إدارة الملفات</button>
+                <button onclick="setTab('profile')" class="px-3 py-1.5 rounded-lg font-bold transition ${state.activeTab === 'profile' ? 'bg-secondary text-white' : 'hover:bg-white/10'}">الحساب</button>
+                <button onclick="handleLogout()" class="px-3 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 font-bold transition">خروج</button>
+              </div>
+            </div>
+          </nav>
+
+          <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+            ${state.activeTab === 'students' ? `
+              <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm fade-in">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+                  <h2 class="text-2xl font-extrabold text-primary">قائمة الطلاب ومتابعة الإنجاز</h2>
+                  <input type="text" value="${state.searchQuery}" oninput="updateSearch(this.value)" placeholder="ابحث باسم الطالب..." class="px-4 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-secondary w-full sm:w-64" />
+                </div>
+
+                ${filtered.length === 0 ? `
+                  <div class="text-center py-10 text-slate-500">لا توجد بيانات طلاب مسجلة حالياً في قاعدة البيانات. عند قيام الطلاب بحل الأسئلة ستظهر أسماؤهم وإنجازاتهم هنا تلقائياً.</div>
+                ` : `
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-sm border-collapse">
+                      <thead class="bg-slate-100 text-slate-700">
+                        <tr><th class="p-3 text-right">اسم الطالب</th><th class="p-3 text-right">البريد الإلكتروني</th><th class="p-3 text-center">الأسئلة المحلولة</th><th class="p-3 text-center">مجموع الدرجات</th><th class="p-3 text-center">تفاصيل</th></tr>
+                      </thead>
+                      <tbody class="divide-y divide-slate-100">
+                        ${filtered.map(s => {
+                          const prog = s.progress || {};
+                          const count = Object.keys(prog).length;
+                          const score = Object.values(prog).reduce((a, b) => a + (b.score || 0), 0);
+                          return `
+                            <tr class="hover:bg-slate-50">
+                              <td class="p-3 font-bold text-primary">${s.name}</td>
+                              <td class="p-3 text-slate-600" dir="ltr">${s.email}</td>
+                              <td class="p-3 text-center">${count}</td>
+                              <td class="p-3 text-center font-bold text-success">${score}</td>
+                              <td class="p-3 text-center"><button onclick="viewStudentDetail('${s.uid}')" class="px-3 py-1 rounded-lg bg-sky-100 text-secondary font-bold text-xs hover:bg-sky-200">عرض الإجابات</button></td>
+                            </tr>
+                          `;
+                        }).join('')}
+                      </tbody>
+                    </table>
+                  </div>
+                `}
+
+                ${state.selectedStudent ? `
+                  <div class="mt-6 p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                    <h3 class="font-bold text-lg text-primary mb-3">إجابات الطالب: ${state.selectedStudent.name}</h3>
+                    <div class="space-y-2 text-sm">
+                      ${Object.entries(state.selectedStudent.progress || {}).map(([qid, r]) => `
+                        <div class="bg-white p-3 rounded-xl border border-slate-200 flex justify-between items-center gap-2">
+                          <div><strong class="text-slate-700">${qid}:</strong> ${r.answer}</div>
+                          <span class="px-2.5 py-1 rounded-full text-xs font-bold ${r.score === r.maxScore ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${r.score}/${r.maxScore}</span>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            ` : state.activeTab === 'materials' ? `
+              <div class="grid lg:grid-cols-3 gap-6 fade-in">
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm lg:col-span-1">
+                  <h2 class="text-xl font-extrabold text-primary mb-4">إضافة / رفع ملف جديد</h2>
+                  <form onsubmit="handleAddMaterial(event)" class="space-y-3">
+                    <div>
+                      <label class="block text-sm font-bold text-slate-700 mb-1">اسم الملف</label>
+                      <input type="text" name="title" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-secondary" placeholder="مثال: مراجعة ليلة الامتحان PDF" />
+                    </div>
+                    <div>
+                      <label class="block text-sm font-bold text-slate-700 mb-1">الوحدة</label>
+                      <select name="unit" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none">
+                        <option>الوحدة الأولى</option>
+                        <option>الوحدة الثانية</option>
+                        <option>الوحدة الثالثة</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-sm font-bold text-slate-700 mb-1">رابط الملف (PDF / Google Drive)</label>
+                      <input type="url" name="url" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none text-left" dir="ltr" placeholder="https://..." />
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-primary hover:bg-blue-900 text-white font-bold transition">نشر الملف للطلاب</button>
+                  </form>
+                </div>
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm lg:col-span-2">
+                  <h2 class="text-xl font-extrabold text-primary mb-4">الملفات المنشورة حالياً</h2>
+                  <div class="space-y-3">
+                    ${state.materials.map(m => `
+                      <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
+                        <div>
+                          <div class="font-bold text-slate-800">${m.title}</div>
+                          <div class="text-xs text-slate-500">${m.unit}</div>
+                        </div>
+                        <a href="${m.url}" target="_blank" class="text-xs font-bold text-secondary hover:underline">معاينة</a>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            ` : `
+              <div class="max-w-lg mx-auto bg-white rounded-3xl p-6 border border-slate-200 shadow-sm fade-in">
+                <h2 class="text-2xl font-extrabold text-primary mb-4">إعدادات حساب المعلم</h2>
+                <form onsubmit="handleChangePassword(event)" class="space-y-4">
+                  <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">كلمة المرور الجديدة</label>
+                    <input type="password" name="newPassword" required minlength="6" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 outline-none focus:border-secondary" />
+                  </div>
+                  <button type="submit" class="w-full py-2.5 rounded-xl bg-success hover:bg-emerald-600 text-white font-bold transition">تحديث كلمة المرور</button>
+                </form>
+              </div>
+            `}
+          </main>
+        </div>
+      `;
+    }
+
+    function render() {
+      const root = document.getElementById('app');
+      if (state.screen === 'landing') root.innerHTML = renderLanding();
+      else if (state.screen === 'student-auth' || state.screen === 'teacher-auth') root.innerHTML = renderAuth();
+      else if (state.screen === 'student-dash') root.innerHTML = renderStudentDash();
+      else if (state.screen === 'teacher-dash') root.innerHTML = renderTeacherDash();
+    }
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
